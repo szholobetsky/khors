@@ -1,0 +1,17 @@
+{
+ "about": {
+  "en": "dark monochrome, greys on black — minimalism, screen",
+  "uk": "темний монохромний, сірі тони на чорному — мінімалізм, екран",
+  "de": "dunkel monochrom, Grautöne auf Schwarz — Minimalismus, Bildschirm",
+  "fr": "monochrome sombre, gris sur noir — minimalisme, écran",
+  "es": "monocromo oscuro, grises sobre negro — minimalismo, pantalla",
+  "pt": "monocromático escuro, cinzas sobre preto — minimalismo, tela"
+ },
+ "bg": "#0a0a0a",
+ "text": "#eeeeee",
+ "muted": "#888888",
+ "accent": "#cccccc",
+ "on_accent": "#0a0a0a",
+ "border": "#333333",
+ "font": "Liberation Sans"
+}

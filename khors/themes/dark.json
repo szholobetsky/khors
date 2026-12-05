@@ -1,0 +1,17 @@
+{
+ "about": {
+  "en": "dark background, light text — on-screen slides, technical topics",
+  "uk": "темний фон, світлий текст — презентації на екрані, технічні теми",
+  "de": "dunkler Hintergrund, heller Text — Folien am Bildschirm, technische Themen",
+  "fr": "fond sombre, texte clair — diapositives à l'écran, sujets techniques",
+  "es": "fondo oscuro, texto claro — diapositivas en pantalla, temas técnicos",
+  "pt": "fundo escuro, texto claro — slides na tela, temas técnicos"
+ },
+ "bg": "#0d1117",
+ "text": "#e6edf3",
+ "muted": "#8b949e",
+ "accent": "#818cf8",
+ "on_accent": "#0d1117",
+ "border": "#30363d",
+ "font": "Liberation Sans"
+}

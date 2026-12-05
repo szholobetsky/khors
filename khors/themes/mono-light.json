@@ -1,0 +1,17 @@
+{
+ "about": {
+  "en": "light monochrome, greys — minimalism",
+  "uk": "світлий монохромний, сірі тони — мінімалізм",
+  "de": "hell monochrom, Grautöne — Minimalismus",
+  "fr": "monochrome clair, gris — minimalisme",
+  "es": "monocromo claro, grises — minimalismo",
+  "pt": "monocromático claro, cinzas — minimalismo"
+ },
+ "bg": "#ffffff",
+ "text": "#111111",
+ "muted": "#666666",
+ "accent": "#222222",
+ "on_accent": "#ffffff",
+ "border": "#cccccc",
+ "font": "Liberation Sans"
+}

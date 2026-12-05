@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>khors</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<link rel="stylesheet" href="static/khors.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>if (window.mermaid) mermaid.initialize({ startOnLoad: false });</script>
+<script src="static/khors.js"></script>
+</head>
+<body>
+<script>
+  // the editor alone: ?path=docs/my.md[&lang=uk] — the drawer full width; the Blueprint's prefix is this page's folder
+  const base = location.pathname.replace(/\/$/, ""), q = new URLSearchParams(location.search);
+  Khors.open({ path: q.get("path") || "", base, full: true, lang: q.get("lang") || "" });
+</script>
+</body>
+</html>

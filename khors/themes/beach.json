@@ -1,0 +1,17 @@
+{
+ "about": {
+  "en": "turquoise, marine — nature, water, leisure",
+  "uk": "бірюзовий, морський — природа, вода, відпочинок",
+  "de": "türkis, maritim — Natur, Wasser, Freizeit",
+  "fr": "turquoise, marin — nature, eau, loisirs",
+  "es": "turquesa, marino — naturaleza, agua, ocio",
+  "pt": "turquesa, marinho — natureza, água, lazer"
+ },
+ "bg": "#F0FDFC",
+ "text": "#042F2E",
+ "muted": "#0F766E",
+ "accent": "#0E7490",
+ "on_accent": "#ffffff",
+ "border": "#99F6E4",
+ "font": "Liberation Sans"
+}

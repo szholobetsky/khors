@@ -1,0 +1,17 @@
+{
+ "about": {
+  "en": "light, white background, blue accent — all-purpose business",
+  "uk": "світлий, білий фон, синій акцент — універсальний діловий",
+  "de": "hell, weißer Hintergrund, blauer Akzent — vielseitig, geschäftlich",
+  "fr": "clair, fond blanc, accent bleu — professionnel polyvalent",
+  "es": "claro, fondo blanco, acento azul — profesional para todo",
+  "pt": "claro, fundo branco, destaque azul — profissional para tudo"
+ },
+ "bg": "#ffffff",
+ "text": "#111827",
+ "muted": "#6b7280",
+ "accent": "#4f46e5",
+ "on_accent": "#ffffff",
+ "border": "#e5e7eb",
+ "font": "Liberation Sans"
+}

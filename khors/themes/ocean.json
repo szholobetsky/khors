@@ -1,0 +1,17 @@
+{
+ "about": {
+  "en": "deep blue, ocean — science, geography",
+  "uk": "глибокий синій, океан — наука, географія",
+  "de": "tiefblau, Ozean — Wissenschaft, Geografie",
+  "fr": "bleu profond, océan — sciences, géographie",
+  "es": "azul profundo, océano — ciencia, geografía",
+  "pt": "azul profundo, oceano — ciência, geografia"
+ },
+ "bg": "#1B2B34",
+ "text": "#CDD3DE",
+ "muted": "#93a1ad",
+ "accent": "#5FB3B3",
+ "on_accent": "#0f1e26",
+ "border": "#2d4454",
+ "font": "Liberation Sans"
+}

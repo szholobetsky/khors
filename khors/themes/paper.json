@@ -1,0 +1,18 @@
+{
+ "about": {
+  "en": "classic paper, serif font, dark blue accent — articles, reports, letters",
+  "uk": "класичний паперовий, шрифт із засічками, темно-синій акцент — статті, звіти, листи",
+  "de": "klassisches Papier, Serifenschrift, dunkelblauer Akzent — Artikel, Berichte, Briefe",
+  "fr": "papier classique, police à empattements, accent bleu foncé — articles, rapports, lettres",
+  "es": "papel clásico, fuente con serifa, acento azul oscuro — artículos, informes, cartas",
+  "pt": "papel clássico, fonte serifada, destaque azul-escuro — artigos, relatórios, cartas"
+ },
+ "bg": "#FFFFFF",
+ "surface": "#F4F1EA",
+ "text": "#1A1A1A",
+ "muted": "#555555",
+ "accent": "#1F3A5F",
+ "on_accent": "#FFFFFF",
+ "border": "#1F3A5F",
+ "font": "Liberation Serif"
+}

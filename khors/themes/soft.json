@@ -1,0 +1,17 @@
+{
+ "about": {
+  "en": "soft pastel tones — calm topics, the humanities",
+  "uk": "м'які пастельні тони — спокійні теми, гуманітарні предмети",
+  "de": "sanfte Pastelltöne — ruhige Themen, Geisteswissenschaften",
+  "fr": "tons pastel doux — sujets calmes, sciences humaines",
+  "es": "tonos pastel suaves — temas tranquilos, humanidades",
+  "pt": "tons pastel suaves — temas calmos, ciências humanas"
+ },
+ "bg": "#faf7f2",
+ "text": "#2d2416",
+ "muted": "#7a6247",
+ "accent": "#7c3aed",
+ "on_accent": "#ffffff",
+ "border": "#ddd5c8",
+ "font": "Liberation Sans"
+}

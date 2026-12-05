@@ -1,0 +1,18 @@
+{
+ "about": {
+  "en": "black and white, strict, no colour — resumes, official documents",
+  "uk": "чорно-білий, строгий, без кольору — резюме, офіційні документи",
+  "de": "schwarz-weiß, streng, ohne Farbe — Lebensläufe, amtliche Dokumente",
+  "fr": "noir et blanc, strict, sans couleur — CV, documents officiels",
+  "es": "blanco y negro, sobrio, sin color — currículos, documentos oficiales",
+  "pt": "preto e branco, sóbrio, sem cor — currículos, documentos oficiais"
+ },
+ "bg": "#FFFFFF",
+ "surface": "#FFFFFF",
+ "text": "#000000",
+ "muted": "#000000",
+ "accent": "#000000",
+ "on_accent": "#FFFFFF",
+ "border": "#000000",
+ "font": "Liberation Sans"
+}

@@ -1,0 +1,17 @@
+{
+ "about": {
+  "en": "sunny, warm yellow-orange tones — for children, holidays, summer",
+  "uk": "сонячний, теплі жовто-помаранчеві тони — для дітей, свята, літо",
+  "de": "sonnig, warme Gelb-Orange-Töne — für Kinder, Feste, Sommer",
+  "fr": "ensoleillé, tons chauds jaune-orange — enfants, fêtes, été",
+  "es": "soleado, tonos cálidos amarillo-naranja — niños, fiestas, verano",
+  "pt": "ensolarado, tons quentes amarelo-laranja — crianças, festas, verão"
+ },
+ "bg": "#FFFCF0",
+ "text": "#1A120B",
+ "muted": "#92400E",
+ "accent": "#C2410C",
+ "on_accent": "#ffffff",
+ "border": "#FFCC80",
+ "font": "Liberation Sans"
+}
