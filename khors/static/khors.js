@@ -15,6 +15,10 @@
    Khors.close()   Khors.isOpen()   Khors.path()   Khors.insert(text) — a chat answer into the document at the cursor
    more opts: onChange() — the text changed (typed, an element, an accepted proposal); push (the page makes room: a split screen), save(text) + title + name (the host keeps the file:
               no path field; an export downloads <name>.odt), onClose().
+              authKey: the sessionStorage key where the host keeps its Basic login (vyrii: "vyrii_creds") — khors
+              sends it itself, so ↗ (the file in a tab of its own) reaches a host behind a password.
+   Saving carries the version of the file opened: a file changed on disk meanwhile (another tab, another program)
+   is not overwritten (409) — Reload / Overwrite; ⛶ the drawer over the whole page; ↗ the file in a tab of its own.
 
    The preview comes from the server (/preview): the same parser as the .odt / .odp, so the page shows what the
    file gets. Before an export the page draws what the server lists (/scan): each formula as MathML with its size,
@@ -26,11 +30,12 @@
     en: {
       path: "File", save: "Save", saved: "Saved", saving: "Saving…", unsaved: "Not saved", theme: "Theme",
       autosave: "AutoSave", autosave_title: "Save every change by itself (a second after you stop typing)",
-      numbered: "Number headings", odt: "Save as ODT", odp: "Save as ODP", exporting: "Making {f}…",
+      numbered: "Number headings", odt: "Save as ODT", odp: "Save as ODP", html: "Save as HTML", exporting: "Making {f}…",
       exported: "Saved {p}", download: "download", close: "Close", layout: "Side by side / one under the other",
       own_themes: "Your own themes: copy a theme's .json into {d}, change its colours — it appears in this list.",
       bad_theme: "Not read: {f} — {e}", need_path: "Give the file a name first (e.g. docs/my.md)",
       error: "Error: {e}", discard: "The text is not saved. Close anyway?", new_doc: "New document",
+      wide: "Over the whole page / back", newtab: "Open in a browser tab of its own (saved first, the drawer closes)", reload: "Reload from disk", overwrite: "Overwrite", reload_confirm: "Your changes here will be lost. Reload the file from disk?", reloaded: "Reloaded from disk", conflict_changed: "Not saved: the file changed on disk since it was opened here (another tab or program)", conflict_exists: "Not saved: {p} already exists", conflict_gone: "Not saved: the file was deleted or moved since it was opened",
       no_katex: "formulas stay as TeX (no KaTeX on this page)", no_mermaid: "diagrams stay as code (no mermaid on this page)",
       ask: "✍︎ Ask the model", ask_title: "Ask the model to write here (Ctrl+K): a selection is rewritten, at the cursor text is inserted",
       where_sel: "Rewrite the selection ({n} characters)", where_cur: "Insert at the cursor (line {n})", in_section: "section: {s}",
@@ -59,11 +64,12 @@
     uk: {
       path: "Файл", save: "Зберегти", saved: "Збережено", saving: "Зберігаю…", unsaved: "Не збережено", theme: "Тема",
       autosave: "Автозбереження", autosave_title: "Зберігати кожну зміну саму (за секунду після того, як ви перестали друкувати)",
-      numbered: "Нумерувати заголовки", odt: "Зберегти як ODT", odp: "Зберегти як ODP", exporting: "Роблю {f}…",
+      numbered: "Нумерувати заголовки", odt: "Зберегти як ODT", odp: "Зберегти як ODP", html: "Зберегти як HTML", exporting: "Роблю {f}…",
       exported: "Збережено {p}", download: "завантажити", close: "Закрити", layout: "Поруч / одне під одним",
       own_themes: "Власні теми: скопіюйте .json теми в {d}, змініть кольори — тема з'явиться в цьому списку.",
       bad_theme: "Не прочитано: {f} — {e}", need_path: "Спершу дайте файлу ім'я (напр. docs/my.md)",
       error: "Помилка: {e}", discard: "Текст не збережено. Все одно закрити?", new_doc: "Новий документ",
+      wide: "На всю сторінку / назад", newtab: "Відкрити в окремій вкладці браузера (спершу збереже, шухляда закриється)", reload: "Перечитати з диска", overwrite: "Перезаписати", reload_confirm: "Зміни тут буде втрачено. Перечитати файл з диска?", reloaded: "Перечитано з диска", conflict_changed: "Не збережено: файл на диску змінився, відколи його тут відкрили (інша вкладка чи програма)", conflict_exists: "Не збережено: {p} уже існує", conflict_gone: "Не збережено: файл видалили чи перемістили, відколи його відкрили",
       no_katex: "формули лишаться TeX (на сторінці нема KaTeX)", no_mermaid: "діаграми лишаться кодом (на сторінці нема mermaid)",
       ask: "✍︎ Попросити модель", ask_title: "Попросити модель написати тут (Ctrl+K): виділене переписується, у місце курсора вставляється",
       where_sel: "Переписати виділене ({n} знаків)", where_cur: "Вставити в місце курсора (рядок {n})", in_section: "розділ: {s}",
@@ -92,11 +98,12 @@
     de: {
       path: "Datei", save: "Speichern", saved: "Gespeichert", saving: "Speichere…", unsaved: "Nicht gespeichert", theme: "Thema",
       autosave: "Automatisch speichern", autosave_title: "Jede Änderung von selbst speichern (eine Sekunde nach dem letzten Tastendruck)",
-      numbered: "Überschriften nummerieren", odt: "Als ODT speichern", odp: "Als ODP speichern", exporting: "Erstelle {f}…",
+      numbered: "Überschriften nummerieren", odt: "Als ODT speichern", odp: "Als ODP speichern", html: "Als HTML speichern", exporting: "Erstelle {f}…",
       exported: "Gespeichert: {p}", download: "herunterladen", close: "Schließen", layout: "Nebeneinander / untereinander",
       own_themes: "Eigene Themen: kopieren Sie die .json eines Themas nach {d}, ändern Sie die Farben — es erscheint in dieser Liste.",
       bad_theme: "Nicht gelesen: {f} — {e}", need_path: "Geben Sie der Datei zuerst einen Namen (z. B. docs/my.md)",
       error: "Fehler: {e}", discard: "Der Text ist nicht gespeichert. Trotzdem schließen?", new_doc: "Neues Dokument",
+      wide: "Über die ganze Seite / zurück", newtab: "In einem eigenen Browser-Tab öffnen (erst speichern, die Schublade schließt sich)", reload: "Von der Festplatte neu laden", overwrite: "Überschreiben", reload_confirm: "Ihre Änderungen hier gehen verloren. Datei neu laden?", reloaded: "Neu geladen", conflict_changed: "Nicht gespeichert: die Datei wurde geändert, seit sie hier geöffnet wurde (anderer Tab oder anderes Programm)", conflict_exists: "Nicht gespeichert: {p} existiert bereits", conflict_gone: "Nicht gespeichert: die Datei wurde gelöscht oder verschoben",
       no_katex: "Formeln bleiben TeX (kein KaTeX auf dieser Seite)", no_mermaid: "Diagramme bleiben Code (kein mermaid auf dieser Seite)",
       ask: "✍︎ Das Modell fragen", ask_title: "Das Modell hier schreiben lassen (Strg+K): eine Auswahl wird umgeschrieben, am Cursor wird Text eingefügt",
       where_sel: "Auswahl umschreiben ({n} Zeichen)", where_cur: "Am Cursor einfügen (Zeile {n})", in_section: "Abschnitt: {s}",
@@ -125,11 +132,12 @@
     fr: {
       path: "Fichier", save: "Enregistrer", saved: "Enregistré", saving: "Enregistrement…", unsaved: "Non enregistré", theme: "Thème",
       autosave: "Enregistrement auto", autosave_title: "Enregistrer chaque modification d'elle-même (une seconde après la dernière frappe)",
-      numbered: "Numéroter les titres", odt: "Enregistrer en ODT", odp: "Enregistrer en ODP", exporting: "Création de {f}…",
+      numbered: "Numéroter les titres", odt: "Enregistrer en ODT", odp: "Enregistrer en ODP", html: "Enregistrer en HTML", exporting: "Création de {f}…",
       exported: "Enregistré : {p}", download: "télécharger", close: "Fermer", layout: "Côte à côte / l'un sous l'autre",
       own_themes: "Vos propres thèmes : copiez le .json d'un thème dans {d}, changez ses couleurs — il apparaît dans cette liste.",
       bad_theme: "Non lu : {f} — {e}", need_path: "Donnez d'abord un nom au fichier (p. ex. docs/my.md)",
       error: "Erreur : {e}", discard: "Le texte n'est pas enregistré. Fermer quand même ?", new_doc: "Nouveau document",
+      wide: "Sur toute la page / retour", newtab: "Ouvrir dans un onglet à part (enregistré d'abord, le tiroir se ferme)", reload: "Recharger depuis le disque", overwrite: "Écraser", reload_confirm: "Vos modifications ici seront perdues. Recharger le fichier ?", reloaded: "Rechargé depuis le disque", conflict_changed: "Non enregistré : le fichier a changé sur le disque depuis son ouverture ici (autre onglet ou programme)", conflict_exists: "Non enregistré : {p} existe déjà", conflict_gone: "Non enregistré : le fichier a été supprimé ou déplacé",
       no_katex: "les formules restent en TeX (pas de KaTeX sur cette page)", no_mermaid: "les diagrammes restent en code (pas de mermaid sur cette page)",
       ask: "✍︎ Demander au modèle", ask_title: "Demander au modèle d'écrire ici (Ctrl+K) : une sélection est réécrite, au curseur du texte est inséré",
       where_sel: "Réécrire la sélection ({n} caractères)", where_cur: "Insérer au curseur (ligne {n})", in_section: "section : {s}",
@@ -158,11 +166,12 @@
     es: {
       path: "Archivo", save: "Guardar", saved: "Guardado", saving: "Guardando…", unsaved: "Sin guardar", theme: "Tema",
       autosave: "Autoguardado", autosave_title: "Guardar cada cambio por sí solo (un segundo después de dejar de escribir)",
-      numbered: "Numerar los títulos", odt: "Guardar como ODT", odp: "Guardar como ODP", exporting: "Creando {f}…",
+      numbered: "Numerar los títulos", odt: "Guardar como ODT", odp: "Guardar como ODP", html: "Guardar como HTML", exporting: "Creando {f}…",
       exported: "Guardado: {p}", download: "descargar", close: "Cerrar", layout: "Lado a lado / uno debajo del otro",
       own_themes: "Sus propios temas: copie el .json de un tema en {d}, cambie sus colores — aparece en esta lista.",
       bad_theme: "No leído: {f} — {e}", need_path: "Primero dé un nombre al archivo (p. ej. docs/my.md)",
       error: "Error: {e}", discard: "El texto no está guardado. ¿Cerrar de todos modos?", new_doc: "Documento nuevo",
+      wide: "A toda la página / volver", newtab: "Abrir en una pestaña propia (se guarda antes, el cajón se cierra)", reload: "Recargar del disco", overwrite: "Sobrescribir", reload_confirm: "Se perderán los cambios de aquí. ¿Recargar el archivo?", reloaded: "Recargado del disco", conflict_changed: "Sin guardar: el archivo cambió en el disco desde que se abrió aquí (otra pestaña u otro programa)", conflict_exists: "Sin guardar: {p} ya existe", conflict_gone: "Sin guardar: el archivo se borró o se movió",
       no_katex: "las fórmulas quedan en TeX (no hay KaTeX en esta página)", no_mermaid: "los diagramas quedan como código (no hay mermaid en esta página)",
       ask: "✍︎ Pedir al modelo", ask_title: "Pedir al modelo que escriba aquí (Ctrl+K): una selección se reescribe, en el cursor se inserta texto",
       where_sel: "Reescribir la selección ({n} caracteres)", where_cur: "Insertar en el cursor (línea {n})", in_section: "sección: {s}",
@@ -191,11 +200,12 @@
     pt: {
       path: "Arquivo", save: "Salvar", saved: "Salvo", saving: "Salvando…", unsaved: "Não salvo", theme: "Tema",
       autosave: "Salvamento automático", autosave_title: "Salvar cada mudança sozinho (um segundo depois de parar de digitar)",
-      numbered: "Numerar os títulos", odt: "Salvar como ODT", odp: "Salvar como ODP", exporting: "Criando {f}…",
+      numbered: "Numerar os títulos", odt: "Salvar como ODT", odp: "Salvar como ODP", html: "Salvar como HTML", exporting: "Criando {f}…",
       exported: "Salvo: {p}", download: "baixar", close: "Fechar", layout: "Lado a lado / um embaixo do outro",
       own_themes: "Seus próprios temas: copie o .json de um tema para {d}, mude as cores — ele aparece nesta lista.",
       bad_theme: "Não lido: {f} — {e}", need_path: "Primeiro dê um nome ao arquivo (ex. docs/my.md)",
       error: "Erro: {e}", discard: "O texto não foi salvo. Fechar mesmo assim?", new_doc: "Novo documento",
+      wide: "Na página inteira / voltar", newtab: "Abrir numa aba própria (salvo antes, a gaveta fecha)", reload: "Recarregar do disco", overwrite: "Sobrescrever", reload_confirm: "As alterações aqui serão perdidas. Recarregar o arquivo?", reloaded: "Recarregado do disco", conflict_changed: "Não salvo: o arquivo mudou no disco desde que foi aberto aqui (outra aba ou programa)", conflict_exists: "Não salvo: {p} já existe", conflict_gone: "Não salvo: o arquivo foi apagado ou movido",
       no_katex: "as fórmulas ficam em TeX (sem KaTeX nesta página)", no_mermaid: "os diagramas ficam como código (sem mermaid nesta página)",
       ask: "✍︎ Pedir ao modelo", ask_title: "Pedir ao modelo que escreva aqui (Ctrl+K): uma seleção é reescrita, no cursor o texto é inserido",
       where_sel: "Reescrever a seleção ({n} caracteres)", where_cur: "Inserir no cursor (linha {n})", in_section: "seção: {s}",
@@ -238,14 +248,30 @@
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+  // authKey: the sessionStorage key where the host page keeps its Basic login (vyrii: vyrii_creds) — sent by khors
+  // itself, so the editor in a tab of its own (↗, no host script there) reaches the host's routes too
+  function authHeaders(h) {
+    h = h || {};
+    try {
+      const c = S.opts.authKey && sessionStorage.getItem(S.opts.authKey);
+      if (c && !h.Authorization) h.Authorization = "Basic " + c;
+    } catch (e) { /* no storage */ }
+    return h;
+  }
   async function api(path, body) {
-    const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    const opt = body === undefined ? { headers: authHeaders() }
+      : { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(body) };
     const r = await fetch(S.base + path, opt);
     const type = r.headers.get("Content-Type") || "";
     if (!r.ok) {
-      let msg = r.status + "";
-      try { msg = type.includes("json") ? (await r.json()).error || msg : (await r.text()).replace(/<[^>]+>/g, " ").trim().slice(0, 200); } catch (e) { /* keep status */ }
-      throw new Error(msg);
+      let msg = r.status + "", data = null;
+      try {
+        if (type.includes("json")) { data = await r.json(); msg = data.error || msg; }
+        else msg = (await r.text()).replace(/<[^>]+>/g, " ").trim().slice(0, 200);
+      } catch (e) { /* keep status */ }
+      const err = new Error(msg);
+      err.status = r.status; err.data = data;
+      throw err;
     }
     return type.includes("json") ? r.json() : r.blob();
   }
@@ -267,7 +293,11 @@
         <button class="kh-save"><span data-kt="save">${esc(t("save"))}</span></button>
         <label class="kh-check" data-ktt="autosave_title" title="${esc(t("autosave_title"))}"><input type="checkbox" class="kh-autosave"> <span data-kt="autosave">${esc(t("autosave"))}</span></label>
         <span class="kh-status"></span>
+        <span class="kh-conflict" hidden><button class="kh-reload"><span data-kt="reload">${esc(t("reload"))}</span></button>
+          <button class="kh-overwrite"><span data-kt="overwrite">${esc(t("overwrite"))}</span></button></span>
         <span class="kh-spacer"></span>
+        ${full ? "" : `<button class="kh-newtab" data-ktt="newtab" title="${esc(t("newtab"))}">↗</button>
+        <button class="kh-wide" data-ktt="wide" title="${esc(t("wide"))}">⛶</button>`}
         <button class="kh-layout" data-ktt="layout" title="${esc(t("layout"))}">⇆</button>
         ${full ? "" : `<button class="kh-close" data-ktt="close" title="${esc(t("close"))}">×</button>`}
       </div>
@@ -278,6 +308,7 @@
         <label class="kh-check"><input type="checkbox" class="kh-numbered"> <span data-kt="numbered">${esc(t("numbered"))}</span></label>
         <button class="kh-odt"><span data-kt="odt">${esc(t("odt"))}</span></button>
         <button class="kh-odp"><span data-kt="odp">${esc(t("odp"))}</span></button>
+        <button class="kh-html"><span data-kt="html">${esc(t("html"))}</span></button>
         <span class="kh-links"></span>
         <span class="kh-spacer"></span>
         <button class="kh-askbtn" data-ktt="ask_title" title="${esc(t("ask_title"))}"><span data-kt="ask">${esc(t("ask"))}</span></button>
@@ -293,9 +324,9 @@
           <button class="kh-stop" hidden><span data-kt="stop">${esc(t("stop"))}</span></button>
         </div>
         <div class="kh-askrow">
-          <label><span data-kt="model">${esc(t("model"))}</span> <select class="kh-model"></select></label>
           <label><span data-kt="host">${esc(t("host"))}</span> <input class="kh-host" spellcheck="false" data-ktt="host_title" title="${esc(t("host_title"))}"></label>
           <button class="kh-reload" data-ktt="reload_title" title="${esc(t("reload_title"))}">⟳</button>
+          <label><span data-kt="model">${esc(t("model"))}</span> <select class="kh-model"></select></label>
           <label class="kh-check" data-ktt="think_title" title="${esc(t("think_title"))}"><input type="checkbox" class="kh-think"> <span data-kt="think">${esc(t("think"))}</span></label>
           <label data-ktt="ctx_title" title="${esc(t("ctx_title"))}"><span data-kt="ctx">${esc(t("ctx"))}</span> <input class="kh-ctx kh-num" type="number" min="512" step="1024" placeholder="4096"></label>
           <label data-ktt="predict_title" title="${esc(t("predict_title"))}"><span data-kt="predict">${esc(t("predict"))}</span> <input class="kh-predict kh-num" type="number" min="1" step="256" data-ktp="no_limit" placeholder="${esc(t("no_limit"))}"></label>
@@ -340,7 +371,7 @@
       if (!link) return;
       e.preventDefault();
       try {
-        const r = await fetch(link.href, { credentials: "same-origin" });
+        const r = await fetch(link.href, { credentials: "same-origin", headers: authHeaders() });
         if (!r.ok) throw new Error(r.status + "");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(await r.blob());
@@ -379,11 +410,14 @@
       if (e.key === "Escape") { e.preventDefault(); askClose(); }
     });
     $(".kh-path").addEventListener("input", () => { S.path = $(".kh-path").value.trim(); setDirty(true, true); });
-    $(".kh-save").addEventListener("click", save);
+    $(".kh-save").addEventListener("click", () => save());
+    $(".kh-reload").addEventListener("click", reload);
+    $(".kh-overwrite").addEventListener("click", () => save(true));
     $(".kh-autosave").checked = !!prefs().autosave;
     $(".kh-autosave").addEventListener("change", () => { remember(); if (S.dirty) scheduleAutosave(0); });
     $(".kh-odt").addEventListener("click", () => exportAs("odt"));
     $(".kh-odp").addEventListener("click", () => exportAs("odp"));
+    $(".kh-html").addEventListener("click", () => exportAs("html"));
     $(".kh-numbered").addEventListener("change", () => { remember(); schedulePreview(0); });
     $(".kh-theme").addEventListener("change", () => { remember(); showSwatch(); });
     $(".kh-layout").addEventListener("click", () => {
@@ -403,6 +437,10 @@
     if (!full) {
       $(".kh-close").addEventListener("click", () => Khors.close());
       resizer();
+      // ⛶ the drawer over the whole page, pressed again as it was (remembered); ↗ the file in a tab of its own
+      if (prefs().wide) S.el.classList.add("kh-wide");
+      $(".kh-wide").addEventListener("click", () => { S.el.classList.toggle("kh-wide"); remember(); push(); });
+      $(".kh-newtab").addEventListener("click", newTab);
     }
   }
 
@@ -417,6 +455,7 @@
         side: $(".kh-body").classList.contains("kh-side"),
         split: S.split === undefined ? prefs().split : S.split,
         autosave: S.el ? $(".kh-autosave").checked : !!prefs().autosave,
+        wide: S.el ? S.el.classList.contains("kh-wide") : !!prefs().wide,
       }));
     } catch (e) { /* private mode */ }
   }
@@ -501,7 +540,7 @@
     S.autoTimer = setTimeout(autosave, delay === undefined ? 1000 : delay);
   }
   async function autosave() {
-    if (!S.el || !S.dirty || !$(".kh-autosave").checked) return;
+    if (!S.el || !S.dirty || !$(".kh-autosave").checked || S.conflict) return;
     if (typeof S.opts.save !== "function" && !S.path) return;
     if (S.saving) { scheduleAutosave(); return; }
     await save();
@@ -658,7 +697,11 @@
     return { math, diagrams, notes };
   }
 
-  async function save() {
+  // The overwrite check: a save carries the version of the file this page opened (base; "" = no file was there,
+  // or the path was changed to another file) — the server refuses (409) when the file on disk is another now
+  // (another tab, another program): nothing written, AutoSave stops, Reload / Overwrite are offered.
+  // force (Overwrite) = no base. A host that keeps the file itself (opts.save) checks nothing here.
+  async function save(force) {
     if (typeof S.opts.save !== "function" && !S.path) { status(t("need_path"), "err"); $(".kh-path").focus(); return false; }
     const el = S.el, text = $(".kh-src").value;
     S.saving = true;
@@ -667,8 +710,17 @@
       if (typeof S.opts.save === "function") {           // the host keeps the file (alkonost: a plan item, a spec)
         await S.opts.save(text);
       } else {
-        const r = await api("/doc", { path: S.path, text });
-        if (S.el === el) { S.path = r.path; $(".kh-path").value = r.path; }
+        const req = { path: S.path, text };
+        if (!force) {
+          const base = S.path === S.loadedPath ? S.version : "";
+          if (base !== null) req.base = base;
+        }
+        const r = await api("/doc", req);
+        if (S.el === el) {
+          S.path = r.path; $(".kh-path").value = r.path;
+          S.loadedPath = r.path; S.version = r.version === undefined ? null : r.version;
+          setConflict(null);
+        }
         if (S.opts.onSaved) try { S.opts.onSaved(r.path); } catch (e) { /* the host's */ }
       }
       if (S.el !== el) return true;                      // the drawer was closed or opened anew meanwhile
@@ -677,11 +729,54 @@
       else status(t("saved"), "ok");
       return true;
     } catch (e) {
-      if (S.el === el) status(t("error", { e: e.message }), "err");
+      if (S.el === el) {
+        if (e.status === 409 && e.data && e.data.conflict) setConflict(e.data.conflict);
+        else status(t("error", { e: e.message }), "err");
+      }
       return false;
     } finally {
       S.saving = false;
     }
+  }
+
+  function setConflict(kind) {
+    S.conflict = kind || null;
+    $(".kh-conflict").hidden = !kind;
+    if (kind) {
+      clearTimeout(S.autoTimer);
+      status(t("conflict_" + kind, { p: S.path }), "err");
+    }
+  }
+
+  // Reload: the file as it is on disk now (this page's changes are lost: asked first)
+  async function reload() {
+    if (S.dirty && !window.confirm(t("reload_confirm"))) return;
+    const el = S.el;
+    try {
+      const r = await api("/doc?path=" + encodeURIComponent(S.path));
+      if (S.el !== el) return;
+      $(".kh-src").value = r.text;
+      S.loadedPath = r.path; S.version = r.version;
+      S.dirty = false;
+      setConflict(null);
+      status(t("reloaded"), "ok");
+      preview();
+    } catch (e) {
+      if (S.el === el) status(t("error", { e: e.message }), "err");
+    }
+  }
+
+  // ↗: the file in a browser tab of its own — the full-width editor page of the same host (saved first; the drawer
+  // closes, so the file is not open twice). window.open without noopener: the tab gets a copy of sessionStorage
+  // (the host's login, authKey).
+  async function newTab() {
+    if (typeof S.opts.save === "function") return;        // the host's own item: no page of its own
+    if (!S.path) { status(t("need_path"), "err"); $(".kh-path").focus(); return; }
+    if (S.dirty && !(await save())) return;
+    const q = new URLSearchParams({ path: S.path, lang: S.lang });
+    if (S.opts.authKey) q.set("auth", S.opts.authKey);
+    window.open(S.base + "/?" + q.toString(), "_blank");
+    Khors.close();
   }
 
   async function exportAs(fmt) {
@@ -856,6 +951,7 @@
     src.classList.add("kh-locked");
     // keep the place in sight: the line a few lines from the top of the text
     const lh = parseFloat(getComputedStyle(src).lineHeight) || 20;
+    const line = src.value.slice(0, start).split("\n").length;
     src.scrollTop = Math.max(0, (line - 4) * lh);
     loadModels();
     $(".kh-req").focus();
@@ -1054,12 +1150,24 @@
         $(".kh-pathlabel").innerHTML = `<b>${esc(opts.title || opts.name || "")}</b>`;
       }
       S.dirty = false;
+      S.conflict = null;
+      S.loadedPath = S.path;
+      S.version = null;                                  // unknown: the first save is not checked
+      if ($(".kh-newtab")) $(".kh-newtab").hidden = !!opts.save;      // the host's own item: no page of its own
+      if (opts.full && S.path) document.title = S.path.split("/").pop() + " — Khors";
       push();
       try { await loadThemes(); } catch (e) { status(t("error", { e: e.message }), "err"); }
       let text = opts.text;
       if (text === undefined && S.path) {
-        try { text = (await api("/doc?path=" + encodeURIComponent(S.path))).text; }
-        catch (e) { text = ""; status(e.message === "no such file" ? t("new_doc") : t("error", { e: e.message }), e.message === "no such file" ? "" : "err"); }
+        try {
+          const r = await api("/doc?path=" + encodeURIComponent(S.path));
+          text = r.text;
+          if (r.version !== undefined) S.version = r.version;
+        } catch (e) {
+          text = "";
+          if (e.status === 404) S.version = "";            // a new file: saving it must not overwrite one made meanwhile
+          status(e.message === "no such file" ? t("new_doc") : t("error", { e: e.message }), e.message === "no such file" ? "" : "err");
+        }
       }
       $(".kh-src").value = text || "";
       preview();

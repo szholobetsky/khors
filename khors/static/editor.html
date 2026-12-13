@@ -14,9 +14,9 @@
 </head>
 <body>
 <script>
-  // the editor alone: ?path=docs/my.md[&lang=uk] — the drawer full width; the Blueprint's prefix is this page's folder
+  // the editor alone: ?path=docs/my.md[&lang=uk][&auth=<the host's sessionStorage key of its login>] — the drawer full width; the Blueprint's prefix is this page's folder
   const base = location.pathname.replace(/\/$/, ""), q = new URLSearchParams(location.search);
-  Khors.open({ path: q.get("path") || "", base, full: true, lang: q.get("lang") || "" });
+  Khors.open({ path: q.get("path") || "", base, full: true, lang: q.get("lang") || "", authKey: q.get("auth") || "" });
 </script>
 </body>
 </html>

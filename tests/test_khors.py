@@ -7,6 +7,7 @@ import pytest
 from flask import Flask
 
 from khors import mdparse, odp, odt, themes
+from khors import html as khtml
 from khors.html import render
 from khors.web import PathError, blueprint, resolve
 
@@ -177,9 +178,52 @@ def client(tmp_path):
     return app.test_client(), tmp_path
 
 
+def test_html_drawn_is_standalone():
+    math = {mdparse.math_key("x^2", False): {"mathml": '<span class="katex"><math><mi>x</mi></math></span>', "w": 9, "h": 9},
+            mdparse.math_key("\\frac{a}{b}", True): '<math display="inline"><mfrac><mi>a</mi><mi>b</mi></mfrac></math>'}
+    svg = '<svg viewBox="0 0 10 10" onload="alert(1)"><script>alert(2)</script><foreignObject><b>x</b></foreignObject><text>A</text></svg>'
+    h = khtml.document(DOC, theme="paper", numbered=True, math=math, diagrams=[svg])
+    assert h.startswith("<!DOCTYPE html>") and "<title>Title of the doc</title>" in h
+    assert '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>' in h
+    assert '<math display="block" xmlns=' in h and "<mfrac>" in h
+    assert '<div class="kh-diagram"><svg viewBox="0 0 10 10"><text>A</text></svg></div>' in h
+    assert "<table" in h and "<script" not in h and "cdn.jsdelivr" not in h and "Liberation Serif" in h
+    assert "1. First" in h and "data-line" not in h
+
+
+def test_html_undrawn_loads_cdn(tmp_path):
+    out = tmp_path / "a.html"
+    blob = khtml.write_html(DOC, str(out))
+    h = out.read_text(encoding="utf-8")
+    assert blob.decode("utf-8") == h
+    assert 'class="kh-math" data-display="0" data-tex="x^2"' in h and '<pre class="mermaid">graph TD; A--&gt;B</pre>' in h
+    assert "katex.min.js" in h and "mermaid.min.js" in h
+    assert "mermaid" not in khtml.document("# T\n\n$y$\n") .split("</main>")[1]
+
+
+def test_doc_overwrite_check(client):
+    c, root = client
+    assert c.post("/khors/doc", json={"path": "n.md", "text": "one", "base": ""}).status_code == 200   # a new file
+    v1 = c.get("/khors/doc?path=n.md").get_json()["version"]
+    r = c.post("/khors/doc", json={"path": "n.md", "text": "two", "base": v1}).get_json()
+    v2 = r["version"]
+    assert v2 and v2 != v1 and (root / "n.md").read_text() == "two"
+    (root / "n.md").write_text("from elsewhere")                                   # another tab / program
+    r = c.post("/khors/doc", json={"path": "n.md", "text": "three", "base": v2})
+    assert r.status_code == 409 and r.get_json()["conflict"] == "changed"
+    assert (root / "n.md").read_text() == "from elsewhere"
+    r = c.post("/khors/doc", json={"path": "n.md", "text": "x", "base": ""})       # path typed onto an existing file
+    assert r.status_code == 409 and r.get_json()["conflict"] == "exists"
+    (root / "n.md").unlink()
+    r = c.post("/khors/doc", json={"path": "n.md", "text": "x", "base": v2})
+    assert r.status_code == 409 and r.get_json()["conflict"] == "gone"
+    assert c.post("/khors/doc", json={"path": "n.md", "text": "forced"}).status_code == 200      # Overwrite: no base
+    assert c.post("/khors/doc", json={"path": "n.md", "text": "x", "base": 5}).status_code == 400
+
+
 def test_blueprint_doc_and_export(client):
     c, root = client
-    assert c.post("/khors/doc", json={"path": "docs/a.md", "text": DOC}).get_json() == {"path": "docs/a.md"}
+    assert c.post("/khors/doc", json={"path": "docs/a.md", "text": DOC}).get_json()["path"] == "docs/a.md"
     assert c.get("/khors/doc?path=docs/a.md").get_json()["text"] == DOC
     assert c.get("/khors/doc?path=docs/none.md").status_code == 404
     assert c.post("/khors/doc", json={"path": "config.md", "text": "x"}).status_code == 400   # the host's rule
@@ -190,6 +234,12 @@ def test_blueprint_doc_and_export(client):
     r = c.post("/khors/export", json={"text": DOC, "format": "odp"})
     assert r.status_code == 200 and r.mimetype == "application/vnd.oasis.opendocument.presentation"
     assert c.post("/khors/export", json={"text": DOC, "format": "odp", "theme": "nope"}).status_code == 400
+    r = c.post("/khors/export", json={"path": "docs/a.md", "text": DOC, "format": "html", "theme": "dark"}).get_json()
+    assert r["saved"] == "docs/a.html" and "<table" in (root / "docs" / "a.html").read_text(encoding="utf-8")
+    assert c.get(r["download"]).status_code == 200
+    r = c.post("/khors/export", json={"text": DOC, "format": "html", "name": "x"})
+    assert r.status_code == 200 and r.mimetype == "text/html" and b"<main>" in r.data
+    assert c.post("/khors/export", json={"text": DOC, "format": "pdf"}).status_code == 400
     assert "kh-title" in c.post("/khors/preview", json={"text": DOC}).get_json()["html"]
     assert c.post("/khors/scan", json={"text": DOC}).get_json()["mermaid"] == ["graph TD; A-->B"]
     assert c.get("/khors/themes").get_json()["themes"]

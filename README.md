@@ -3,7 +3,7 @@
 # khors (Хорс)
 
 A markdown document editor drawer for a Flask host (vyrii, alkonost): write md beside the host's page, see it as
-it will print, **Save as md / ODT / ODP** in a theme. Standard library + Flask; LibreOffice is not needed to make
+it will print, **Save as md / ODT / ODP / HTML** in a theme. Standard library + Flask; LibreOffice is not needed to make
 the files (only to open them).
 
 khors is part of the SIMARGL pantheon: it lives inside vyrii and alkonost, beside their chat and their plans,
@@ -61,6 +61,19 @@ and no limit of ours; the line under the request shows what went: `→ model @ h
 thinking`. When the model only thought (or Ollama says the answer was cut), the drawer says which to raise.
 A host's `chat` gets `think`, `num_ctx`, `num_predict` when its signature takes them.
 
+## Whole page, own tab, nothing overwritten
+
+- **⛶** — the drawer over the whole page; pressed again it is as it was (remembered).
+- **↗** — the file in a browser tab of its own: the editor page `/khors/?path=…` of the same host (saved first;
+  the drawer closes, so the file is not open twice). Several files = several tabs. A host behind a password
+  gives `authKey` — the `sessionStorage` key of its login (vyrii: `vyrii_creds`); the tab gets a copy of it and
+  khors sends it itself. The host must let the page `/khors/` itself through (a static page, no data); its data
+  routes stay behind the password. Not shown for a host's own item (`save`, alkonost).
+- **Nothing overwritten**: a save carries the version of the file the page opened (a hash of its bytes). When the
+  file on disk is another now — another tab, another program, a path typed onto an existing file — the server
+  answers 409 and writes nothing; AutoSave stops; **Reload from disk** (your changes here are lost, asked first)
+  or **Overwrite**. A host that keeps the file itself (`save`) checks nothing here.
+
 ## The two panes
 
 A splitter between the text and the preview (drag; double click = halves; remembered); **[ ]** on a pane puts
@@ -100,13 +113,18 @@ Headings, paragraphs, lists (`-`, `1.`, nested), quotes, pipe tables, code, `$�
 *Number headings* the headings are too (a number typed in a heading is dropped). Insert a section anywhere —
 nothing to renumber. A first heading used once at its level is the title.
 
-One parser (`khors/mdparse.py`) makes the preview, the .odt and the .odp: the drawer shows what the file gets.
+One parser (`khors/mdparse.py`) makes the preview, the .odt, the .odp and the .html: the drawer shows what the file
+gets.
 
 - **Formulas**: the page renders each with KaTeX to MathML — embedded in the .odt / .odp as LibreOffice's own
   formula objects (editable there), in the theme's text colour.
 - **Diagrams**: the page renders each with mermaid to SVG, its CSS moved into attributes (LibreOffice reads no
   `<style>`), labels as SVG text.
-- From the console (`khors export`) formulas and diagrams stay as text.
+- **HTML** (*Save as HTML*): one standalone file, the theme as CSS, tables as tables, each formula as MathML
+  (every browser draws it itself) and each diagram as its SVG — no scripts, no CDN, opens offline. Scripts,
+  HTML inside an SVG and `on…` attributes are taken out of the diagrams.
+- From the console (`khors export`) formulas and diagrams stay as text in the .odt / .odp; the .html then
+  loads KaTeX and mermaid from the CDN and draws them when opened (needs the internet once).
 
 ## Themes
 
@@ -125,19 +143,19 @@ Only `bg`, `text`, `accent` are required.
 ## Console
 
 ```
-khors export doc.md --odt --odp --theme paper --numbered
+khors export doc.md --odt --odp --html --theme paper --numbered
 khors themes
 ```
 
 ## Tests
 
-`python -m pytest tests` (parser, ODF parts well formed, themes folder, paths, the Blueprint).
+`python -m pytest tests` (parser, ODF parts well formed, HTML, themes folder, paths, the Blueprint).
 
 ---
 
 ## Part of the SIMARGL toolkit
 
-khors is one of fourteen tools that together form an **intellectual development support system**:
+khors is one of fifteen tools that together form an **intellectual development support system**:
 
 | Tool | Role |
 |---|---|
@@ -154,6 +172,7 @@ khors is one of fourteen tools that together form an **intellectual development 
 | **[magura](https://github.com/szholobetsky/magura)** | The image of a term across the code, without a build — glossary term → code names → files; triangulation of simargl, gamayun, svitovyd, the glossary and boyan with each source's singles; a field traced through the layers |
 | **[boyan](https://github.com/szholobetsky/boyan)** | The project's own vocabulary — the names a project uses for its parts, learned from its files and task history without an LLM, and a translator (word2vec on the project) from anyone's words to those names and their files; magura's fifth, independent source |
 | **[khors](https://github.com/szholobetsky/khors)** | Markdown document editor inside vyrii and alkonost — write beside the chat, a small local model rewrites the selection or writes at the cursor (shown as a diff to accept), Save as md / ODT / ODP in a theme with formulas and diagrams as LibreOffice objects |
+| **[chur](https://github.com/szholobetsky/chur)** | Projects as folders of md files — a table of your projects with their fields (sort, filter, saved views), a full-text search that shows the place, the values used in each field, and the same words in the other tools' records (yasna, 1bcoder, alkonost, vyrii); no database, the files are the only truth |
 | **[panteon](https://github.com/szholobetsky/panteon)** | The pantheon in one install — `pip install panteon` (Linux: `pipx install --include-deps panteon`) brings every tool; `panteon status` / `update` find every copy on the computer and update each the way it was installed; `panteon doctor` checks Python, PATH, Ollama's models by class and the autostart of vyrii and syryn |
 
 - **simargl** finds the code related to a task by vector search over the task history (embeddings).
@@ -169,6 +188,7 @@ khors is one of fourteen tools that together form an **intellectual development 
 - **magura** answers: *where does this business term live in the code, and which files do all the tools point to?*
 - **boyan** answers: *what does this project call the thing I am describing, and where does it live?*
 - **khors** answers: *how do I turn a chat, a plan or my notes into a document I can hand over — a text or slides — with a small model's help?*
+- **chur** answers: *what am I working on, what did I decide in each project, and where did I write it down?*
 - **panteon** answers: *how do I install, update and check all of this in one go?*
 
 Together they cover the full development loop: gather the history, understand the codebase, find relevant history, work with AI locally, remember what was decided, and verify the context stays on target.

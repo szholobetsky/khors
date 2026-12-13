@@ -16,6 +16,10 @@
   font: 14px/1.4 system-ui, sans-serif;
 }
 .kh-drawer.kh-full { position: fixed; inset: 0; width: auto !important; min-width: 0; border: 0; box-shadow: none; }
+.kh-drawer.kh-wide { left: 0; width: auto !important; min-width: 0; border-left: 0; }
+.kh-drawer.kh-wide .kh-resizer { display: none; }
+.kh-conflict { display: inline-flex; gap: 6px; }
+.kh-reload, .kh-overwrite { font-weight: 600; }
 .kh-resizer { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: ew-resize; z-index: 2; }
 .kh-resizer:hover { background: var(--kh-accent); opacity: .35; }
 .kh-head, .kh-bar {
@@ -31,7 +35,7 @@
 }
 .kh-drawer button { cursor: pointer; }
 .kh-drawer button:hover { border-color: var(--kh-accent); }
-.kh-save, .kh-odt, .kh-odp { font-weight: 600; }
+.kh-save, .kh-odt, .kh-odp, .kh-html { font-weight: 600; }
 .kh-close { font-size: 18px; line-height: 1; padding: 1px 9px !important; }
 .kh-status { color: var(--kh-muted); font-size: 13px; }
 .kh-status.kh-ok { color: #2f9e44; }

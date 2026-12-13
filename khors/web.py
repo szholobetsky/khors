@@ -10,11 +10,15 @@ Routes (under url_prefix, default /khors):
   GET  /themes            the themes (built in + ~/.khors/themes), the folder of your own, the files that did not read
   POST /preview           {text, numbered} -> {html}          (the same parser as the export)
   POST /scan              {text} -> {math: [{tex, display}], mermaid: [src]}   (what the page must draw first)
-  GET  /doc?path=         -> {path, text}
-  POST /doc               {path, text} -> {path}              (only .md / .markdown / .txt)
-  POST /export            {text, format: odt|odp, theme, numbered, math, diagrams, path?}
-                          path given -> written beside it (doc.md -> doc.odt) -> {saved, download}; else the file
-  GET  /download?path=    an .odt / .odp / .md under the root
+  GET  /doc?path=         -> {path, text, version}         (version: a hash of the file's bytes)
+  POST /doc               {path, text, base?} -> {path, version}   (only .md / .markdown / .txt)
+                          base = the version the page opened ("" = it expected no file there): the file on disk
+                          is another now (another tab, another program, another file under that name) -> 409
+                          {error, conflict: "changed" | "exists" | "gone", version}, nothing written;
+                          no base -> written as it is (Overwrite)
+  POST /export            {text, format: odt|odp|html, theme, numbered, math, diagrams, path?}
+                          path given -> written beside it (doc.md -> doc.odt / doc.html) -> {saved, download}; else the file
+  GET  /download?path=    an .odt / .odp / .html / .md under the root
   GET  /models            {models, default}                   (the host's `models()`, else Ollama's list)
   POST /generate          {text, start, end, request, model, chat?} -> NDJSON lines:
                           {"meta": {mode, chars, where, selection}} {"t": piece}… {"done": true} | {"error"}
@@ -25,8 +29,10 @@ Paths are relative to `root`; never outside it, never through a dot folder or fi
 `chat(messages, model)` -> an iterator of text pieces, `models()` -> [name], `default_model()` -> name: the host's
 way to its models (vyrii: its backends and queue); without them khors talks to Ollama on this machine.
 """
+import hashlib
 import inspect
 import io
+import threading
 import json
 import re
 import os
@@ -43,7 +49,7 @@ from . import themes as _themes
 from .mdparse import scan as _scan
 
 TEXT_EXT = (".md", ".markdown", ".txt")
-EXPORT_EXT = (".odt", ".odp")
+EXPORT_EXT = (".odt", ".odp", ".html")
 MAX_TEXT = 4 * 1024 * 1024
 MAX_PICTURE = 8 * 1024 * 1024
 HERE = Path(__file__).resolve().parent
@@ -51,6 +57,14 @@ HERE = Path(__file__).resolve().parent
 
 class PathError(ValueError):
     pass
+
+
+def version_of(p):
+    """A file's version for the overwrite check: a hash of its bytes ("" = no file)."""
+    try:
+        return hashlib.sha256(Path(p).read_bytes()).hexdigest()[:16]
+    except FileNotFoundError:
+        return ""
 
 
 def resolve(root, rel):
@@ -118,6 +132,8 @@ def blueprint(root, writable=None, url_prefix="/khors", name="khors", chat=None,
     def rel(p):
         return p.relative_to(Path(root).resolve()).as_posix()
 
+    save_lock = threading.Lock()
+
     def check_write(p):
         if writable is not None and not writable(p):
             raise PathError("this file cannot be written here")
@@ -154,7 +170,9 @@ def blueprint(root, writable=None, url_prefix="/khors", name="khors", chat=None,
             raise PathError("only .md / .markdown / .txt open here")
         if not p.is_file():
             return jsonify({"error": "no such file"}), 404
-        return jsonify({"path": rel(p), "text": p.read_text(encoding="utf-8-sig", errors="replace")})
+        raw = p.read_bytes()
+        return jsonify({"path": rel(p), "text": raw.decode("utf-8-sig", errors="replace"),
+                        "version": hashlib.sha256(raw).hexdigest()[:16]})
 
     @bp.route("/doc", methods=["POST"])
     def doc_save():
@@ -164,19 +182,29 @@ def blueprint(root, writable=None, url_prefix="/khors", name="khors", chat=None,
             raise PathError("only .md / .markdown / .txt are saved here")
         check_write(p)
         text = text_of(data)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_name(p.name + ".khors-tmp")
-        tmp.write_text(text, encoding="utf-8", newline="")
-        os.replace(tmp, p)
-        return jsonify({"path": rel(p)})
+        base = data.get("base")
+        if base is not None and not isinstance(base, str):
+            abort(400, "base must be a string")
+        with save_lock:                       # the check and the write together: two tabs saving at once
+            if base is not None:
+                now = version_of(p)
+                if now != base:
+                    kind = "exists" if not base else ("gone" if not now else "changed")
+                    return jsonify({"error": "the file on disk is not the one opened here", "conflict": kind,
+                                    "path": rel(p), "version": now}), 409
+            p.parent.mkdir(parents=True, exist_ok=True)
+            tmp = p.with_name(p.name + ".khors-tmp")
+            tmp.write_text(text, encoding="utf-8", newline="")
+            os.replace(tmp, p)
+            return jsonify({"path": rel(p), "version": version_of(p)})
 
     @bp.route("/export", methods=["POST"])
     def export():
         data = body()
         text = text_of(data)
         fmt = data.get("format")
-        if fmt not in ("odt", "odp"):
-            abort(400, "format: odt or odp")
+        if fmt not in ("odt", "odp", "html"):
+            abort(400, "format: odt, odp or html")
         theme = str(data.get("theme") or "strict")
         if theme not in _themes.names():
             abort(400, "no such theme")
@@ -185,10 +213,10 @@ def blueprint(root, writable=None, url_prefix="/khors", name="khors", chat=None,
         if not isinstance(math, dict) or not isinstance(diagrams, list):
             abort(400, "math: an object, diagrams: a list")
         diagrams = [d if isinstance(d, str) and len(d) <= MAX_PICTURE else None for d in diagrams]
-        make = _odt.write_odt if fmt == "odt" else _odp.write_odp
+        make = {"odt": _odt.write_odt, "odp": _odp.write_odp, "html": _html.write_html}[fmt]
         blob = make(text, None, theme=theme, numbered=bool(data.get("numbered")), math=math, diagrams=diagrams)
-        mime = ("application/vnd.oasis.opendocument.text" if fmt == "odt"
-                else "application/vnd.oasis.opendocument.presentation")
+        mime = {"odt": "application/vnd.oasis.opendocument.text",
+                "odp": "application/vnd.oasis.opendocument.presentation", "html": "text/html; charset=utf-8"}[fmt]
         if data.get("path"):
             src = resolve(root, data["path"])
             out = src.with_suffix("." + fmt)

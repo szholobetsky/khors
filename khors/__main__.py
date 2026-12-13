@@ -1,21 +1,23 @@
-"""khors export doc.md [--odt] [--odp] [--theme NAME] [--numbered]  -> doc.odt / doc.odp beside it
+"""khors export doc.md [--odt] [--odp] [--html] [--theme NAME] [--numbered]  -> doc.odt / .odp / .html beside it
 khors themes                                                     -> the themes, your folder, the files not read
 
-From the console formulas and diagrams stay as text (they are drawn by the page: KaTeX, mermaid)."""
+From the console formulas and diagrams stay as text in the .odt / .odp (they are drawn by the page: KaTeX,
+mermaid); the .html then loads KaTeX and mermaid from the CDN and draws them when opened."""
 import argparse
 import os
 import sys
 
-from . import odp, odt, themes
+from . import html, odp, odt, themes
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="khors")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    e = sub.add_parser("export", help="markdown -> .odt / .odp beside it")
+    e = sub.add_parser("export", help="markdown -> .odt / .odp / .html beside it")
     e.add_argument("md")
     e.add_argument("--odt", action="store_true")
     e.add_argument("--odp", action="store_true")
+    e.add_argument("--html", action="store_true")
     e.add_argument("--theme", default="strict")
     e.add_argument("--numbered", action="store_true", help="number the headings")
     sub.add_parser("themes", help="list the themes")
@@ -33,8 +35,8 @@ def main(argv=None):
         return 2
     text = open(a.md, encoding="utf-8-sig").read()
     base = os.path.splitext(a.md)[0]
-    for fmt in [f for f in ("odt", "odp") if getattr(a, f)] or ["odt"]:
-        make = odt.write_odt if fmt == "odt" else odp.write_odp
+    for fmt in [f for f in ("odt", "odp", "html") if getattr(a, f)] or ["odt"]:
+        make = {"odt": odt.write_odt, "odp": odp.write_odp, "html": html.write_html}[fmt]
         make(text, f"{base}.{fmt}", theme=a.theme, numbered=a.numbered)
         print(f"{base}.{fmt}")
     return 0

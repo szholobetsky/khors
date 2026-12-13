@@ -12,7 +12,8 @@ whatever numbers the lines carry; headings are numbered by the export when asked
 blocks(md) -> [{"k": kind, "line": first line (0-based), "end": line after the last, ...}]
   h        level, text
   p        lines (each a raw line; `hard` breaks kept by the renderers)
-  list     ordered, start, items: [{"text", "children": [blocks]}]
+  list     ordered, start, items: [{"text", "children": [blocks], "task"?}]
+           an item "[ ] …" / "[x] …" (a task list) gets task False / True and its text begins with ☐ / ☑
   quote    children: [blocks]
   table    head: [cell], align: [left|center|right], rows: [[cell]]
   code     lang, text
@@ -30,6 +31,8 @@ HR = re.compile(r"^\s{0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$")
 ITEM = re.compile(r"^(\s*)([-*+•]|\d{1,9}[.)])\s+(.*)$")
 TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$")
 QUOTE = re.compile(r"^\s{0,3}>\s?(.*)$")
+TASK = re.compile(r"^\\?\[([ xX])\\?\](?:\s+|$)")   # a task list item: - [ ] / - [x]; "\[ ]" too (an editor escaped it)
+BOX = {False: "\u2610", True: "\u2611"}            # ☐ ☑ — shown the same in the preview, .odt and .odp
 
 
 def _cells(line):
@@ -205,7 +208,13 @@ def _list(lines, i, n, base):
                 ind = min((len(r.expandtabs(4)) - len(r.expandtabs(4).lstrip()) for r in rest if r.strip()), default=0)
                 rest = [r.expandtabs(4)[ind:] if r.strip() else "" for r in rest]
                 children = _blocks(rest, 0, len(rest), base + i + 1 + k)
-        items.append({"text": " ".join(t for t in text_lines if t), "children": children})
+        text = " ".join(t for t in text_lines if t)
+        item = {"text": text, "children": children}
+        t = TASK.match(text)
+        if t:
+            item["task"] = t.group(1) != " "
+            item["text"] = (BOX[item["task"]] + " " + text[t.end():]).rstrip()
+        items.append(item)
         i = j
         while i < n and not lines[i].strip():          # blank lines between items of one list
             k = i + 1
